@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Decision Matrix — Bandingkan Pilihan</title>
+    <meta
+      name="description"
+      content="Bandingkan beberapa pilihan dengan kriteria berbobot untuk keputusan yang lebih baik."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700;800&family=Red+Hat+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #f8f9fa;
+        --card: #fff;
+        --ink: #212529;
+        --dim: #6c757d;
+        --line: #dee2e6;
+        --indigo: #6610f2;
+        --indigo-light: #f3eeff;
+        --green: #198754;
+        --red: #dc3545;
+        --amber: #ffc107;
+        --font: "Red Hat Display", sans-serif;
+        --mono: "Red Hat Mono", monospace;
+        --space-sm: clamp(8px, 2vw, 16px);
+        --space-md: clamp(16px, 3vw, 24px);
+        --space-lg: clamp(24px, 4vw, 40px);
+        --radius: 10px;
+      }
+      body {
+        font-family: var(--font);
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+        font-size: clamp(14px, 1.6vw, 16px);
+        line-height: 1.6;
+      }
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 clamp(16px, 5vw, 40px);
+      }
+
+      header {
+        padding: var(--space-lg) 0 var(--space-md);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-sm);
+      }
+      .badge {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--indigo);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      h1 {
+        font-size: clamp(24px, 5vw, 38px);
+        font-weight: 800;
+        letter-spacing: -0.5px;
+      }
+      h1 span {
+        color: var(--indigo);
+      }
+      .subtitle {
+        color: var(--dim);
+        font-size: 13px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: var(--space-md);
+        margin-bottom: var(--space-md);
+      }
+      .card-title {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: var(--space-md);
+        color: var(--indigo);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      /* Setup */
+      .setup-row {
+        display: flex;
+        gap: var(--space-md);
+        flex-wrap: wrap;
+        margin-bottom: var(--space-md);
+      }
+      .setup-col {
+        flex: 1;
+        min-width: 200px;
+      }
+      .setup-col h4 {
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: var(--dim);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .item-row {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 6px;
+        align-items: center;
+      }
+      .item-row input {
+        flex: 1;
+        padding: 8px 10px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        font-size: 13px;
+        color: var(--ink);
+        outline: none;
+        min-height: 36px;
+        font-family: var(--font);
+      }
+      .item-row input[type="number"] {
+        width: 60px;
+        flex: none;
+        text-align: center;
+        font-family: var(--mono);
+      }
+      .item-row input:focus {
+        border-color: var(--indigo);
+      }
+      .item-del {
+        background: none;
+        border: none;
+        color: var(--dim);
+        cursor: pointer;
+        padding: 2px;
+      }
+      .item-del:hover {
+        color: var(--red);
+      }
+      .btn-add-item {
+        padding: 6px 12px;
+        background: transparent;
+        border: 1px dashed var(--line);
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+        color: var(--dim);
+        min-height: 32px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        width: 100%;
+        justify-content: center;
+        transition: all 0.2s;
+      }
+      .btn-add-item:hover {
+        border-color: var(--indigo);
+        color: var(--indigo);
+      }
+
+      /* Matrix table */
+      .table-wrap {
+        overflow-x: auto;
+        border-radius: var(--radius);
+        border: 1px solid var(--line);
+        margin-bottom: var(--space-md);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        min-width: 400px;
+      }
+      thead {
+        background: var(--ink);
+        color: #fff;
+      }
+      th {
+        padding: 12px;
+        text-align: center;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-family: var(--mono);
+      }
+      th:first-child {
+        text-align: left;
+      }
+      td {
+        padding: 10px 12px;
+        text-align: center;
+        border-bottom: 1px solid var(--line);
+      }
+      td:first-child {
+        text-align: left;
+        font-weight: 600;
+        font-size: 12px;
+        color: var(--dim);
+      }
+      td input[type="number"] {
+        width: 50px;
+        padding: 6px;
+        text-align: center;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--ink);
+        outline: none;
+        background: var(--bg);
+        min-height: 32px;
+      }
+      td input:focus {
+        border-color: var(--indigo);
+      }
+      tfoot {
+        background: var(--indigo-light);
+        font-weight: 700;
+      }
+      tfoot td {
+        font-family: var(--mono);
+        font-size: 14px;
+      }
+      .winner {
+        background: rgba(25, 135, 84, 0.1);
+        color: var(--green);
+        font-weight: 800;
+      }
+      .weight-col {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--indigo);
+      }
+
+      /* Result */
+      .result-section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+        gap: var(--space-sm);
+        margin-bottom: clamp(40px, 6vw, 80px);
+      }
+      .result-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: var(--space-md);
+        text-align: center;
+        transition: all 0.2s;
+        position: relative;
+        overflow: hidden;
+      }
+      .result-card.first {
+        border-color: var(--green);
+        background: rgba(25, 135, 84, 0.03);
+      }
+      .result-card.first::before {
+        content: "🏆";
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        font-size: 20px;
+      }
+      .rc-name {
+        font-weight: 700;
+        font-size: clamp(14px, 1.6vw, 16px);
+        margin-bottom: 4px;
+      }
+      .rc-score {
+        font-family: var(--mono);
+        font-size: clamp(24px, 4vw, 36px);
+        font-weight: 800;
+      }
+      .rc-bar {
+        height: 6px;
+        background: var(--line);
+        border-radius: 3px;
+        margin-top: 8px;
+        overflow: hidden;
+      }
+      .rc-bar-fill {
+        height: 100%;
+        border-radius: 3px;
+      }
+
+      footer {
+        padding: var(--space-lg) 0;
+        border-top: 1px solid var(--line);
+        text-align: center;
+        font-size: 12px;
+        color: var(--dim);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div>
+          <div class="badge">
+            <i data-lucide="scale" style="width: 12px; height: 12px"></i>
+            PROJECT #43 — PRODUKTIVITAS
+          </div>
+          <h1>Decision <span>Matrix</span></h1>
+          <p class="subtitle">Bandingkan pilihan dengan kriteria berbobot</p>
+        </div>
+      </header>
+
+      <div class="card">
+        <div class="card-title">
+          <i data-lucide="settings" style="width: 16px; height: 16px"></i> Setup
+        </div>
+        <div class="setup-row">
+          <div class="setup-col">
+            <h4>Pilihan</h4>
+            <div id="optionsList"></div>
+            <button class="btn-add-item" onclick="addOption()">
+              <i data-lucide="plus" style="width: 12px; height: 12px"></i>
+              Tambah Pilihan
+            </button>
+          </div>
+          <div class="setup-col">
+            <h4>Kriteria (+ Bobot)</h4>
+            <div id="criteriaList"></div>
+            <button class="btn-add-item" onclick="addCriteria()">
+              <i data-lucide="plus" style="width: 12px; height: 12px"></i>
+              Tambah Kriteria
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="matrixCard" style="display: none">
+        <div class="card-title">
+          <i data-lucide="table-2" style="width: 16px; height: 16px"></i>
+          Scoring (1–10)
+        </div>
+        <div class="table-wrap"><table id="matrixTable"></table></div>
+      </div>
+
+      <div class="result-section" id="resultSection"></div>
+
+      <footer>
+        &copy; 2026 Decision Matrix &mdash; Keputusan lebih baik dengan data.
+      </footer>
+    </div>
+    <script>
+      lucide.createIcons();
+      const KEY = "decision_matrix";
+      let data = {
+        options: ["Pilihan A", "Pilihan B"],
+        criteria: [
+          { name: "Harga", weight: 3 },
+          { name: "Kualitas", weight: 5 },
+        ],
+        scores: {},
+      };
+
+      function load() {
+        const s = localStorage.getItem(KEY);
+        if (s)
+          try {
+            data = JSON.parse(s);
+          } catch (e) {}
+      }
+      function save() {
+        localStorage.setItem(KEY, JSON.stringify(data));
+      }
+
+      function renderSetup() {
+        document.getElementById("optionsList").innerHTML = data.options
+          .map(
+            (o, i) =>
+              `<div class="item-row"><input type="text" value="${o}" onchange="data.options[${i}]=this.value;update()"><button class="item-del" onclick="data.options.splice(${i},1);update()"><i data-lucide="x" style="width:12px;height:12px"></i></button></div>`,
+          )
+          .join("");
+        document.getElementById("criteriaList").innerHTML = data.criteria
+          .map(
+            (c, i) =>
+              `<div class="item-row"><input type="text" value="${c.name}" onchange="data.criteria[${i}].name=this.value;update()"><input type="number" value="${c.weight}" min="1" max="10" onchange="data.criteria[${i}].weight=+this.value;update()"><button class="item-del" onclick="data.criteria.splice(${i},1);update()"><i data-lucide="x" style="width:12px;height:12px"></i></button></div>`,
+          )
+          .join("");
+        lucide.createIcons();
+      }
+
+      function addOption() {
+        data.options.push("Pilihan " + (data.options.length + 1));
+        update();
+      }
+      function addCriteria() {
+        data.criteria.push({
+          name: "Kriteria " + (data.criteria.length + 1),
+          weight: 3,
+        });
+        update();
+      }
+
+      function renderMatrix() {
+        if (!data.options.length || !data.criteria.length) {
+          document.getElementById("matrixCard").style.display = "none";
+          document.getElementById("resultSection").innerHTML = "";
+          return;
+        }
+        document.getElementById("matrixCard").style.display = "";
+
+        const thead = `<thead><tr><th>Kriteria</th><th style="width:50px">Bobot</th>${data.options.map((o) => `<th>${o}</th>`).join("")}</tr></thead>`;
+        const tbody = data.criteria
+          .map((c, ci) => {
+            const cells = data.options
+              .map((o, oi) => {
+                const key = `${oi}-${ci}`;
+                const val = data.scores[key] || 5;
+                return `<td><input type="number" value="${val}" min="1" max="10" onchange="data.scores['${key}']=+this.value;save();calcResults()"></td>`;
+              })
+              .join("");
+            return `<tr><td>${c.name}</td><td class="weight-col">×${c.weight}</td>${cells}</tr>`;
+          })
+          .join("");
+
+        document.getElementById("matrixTable").innerHTML =
+          thead + "<tbody>" + tbody + "</tbody>";
+        calcResults();
+      }
+
+      function calcResults() {
+        const totals = data.options.map((o, oi) => {
+          let total = 0;
+          data.criteria.forEach((c, ci) => {
+            const key = `${oi}-${ci}`;
+            total += (data.scores[key] || 5) * c.weight;
+          });
+          return { name: o, score: total };
+        });
+        const maxScore = Math.max(...totals.map((t) => t.score), 1);
+        totals.sort((a, b) => b.score - a.score);
+
+        const colors = [
+          "#198754",
+          "#6610F2",
+          "#FFC107",
+          "#DC3545",
+          "#0D6EFD",
+          "#20C997",
+        ];
+        document.getElementById("resultSection").innerHTML = totals
+          .map((t, i) => {
+            const pct = Math.round((t.score / maxScore) * 100);
+            const color = colors[i % colors.length];
+            return `<div class="result-card ${i === 0 ? "first" : ""}"><div class="rc-name">${t.name}</div><div class="rc-score" style="color:${color}">${t.score}</div><div class="rc-bar"><div class="rc-bar-fill" style="width:${pct}%;background:${color}"></div></div></div>`;
+          })
+          .join("");
+      }
+
+      function update() {
+        save();
+        renderSetup();
+        renderMatrix();
+      }
+      load();
+      renderSetup();
+      renderMatrix();
+    </script>
+  </body>
+</html>
